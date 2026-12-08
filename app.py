@@ -1,18 +1,37 @@
+import os
 import streamlit as st
 from modules.security import check_password_security
 from modules.ml_model import predict_password_ml
 from modules.analytics import render_analytics_dashboard
 
-st.set_page_config(page_title="Password Security Analyzer",layout="wide")
-st.title("🔒 Intelligent Password Security Analyzer")
+# Cross-platform base directory path
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_PATH = os.path.join(BASE_DIR, "data.csv")
+
+st.set_page_config(page_title="Password Security Analyzer", layout="wide")
+st.title("🔐 Intelligent Password Security Analyzer")
 st.write("Real-time password security analysis system.")
 
+# Initialize Streamlit Session State
+if "saved_pwd" not in st.session_state:
+    st.session_state.saved_pwd = ""
+
 st.sidebar.title("Navigation")
-choice = st.sidebar.radio("Go to:",["Password Tester","Analytics Dashboard"])
+choice = st.sidebar.radio("Go to:", ["Password Tester", "Analytics Dashboard"])
 
 if choice == "Password Tester":
     st.header("Password Testing Panel")
-    pwd = st.text_input("Enter password to text:",type="password")
+
+    def update_pwd():
+        st.session_state.saved_pwd = st.session_state.pwd_widget
+
+    pwd = st.text_input(
+        "Enter password to test:",
+        value=st.session_state.saved_pwd,
+        type="password",
+        key="pwd_widget",
+        on_change=update_pwd
+    )
 
     if pwd:
         # Security Module function call
@@ -24,9 +43,9 @@ if choice == "Password Tester":
         st.progress(score / 5.0)
 
         # Color feedback according to status output
-        if status == "weak":
+        if status == "Weak":
             st.error(f"Strength: Weak ({score}/5)")
-        elif status == "medium":
+        elif status == "Medium":
             st.warning(f"Strength: Medium ({score}/5)")
         else:
             st.success(f"Strength: Strong ({score}/5)")
@@ -35,7 +54,7 @@ if choice == "Password Tester":
         if tips:
             st.markdown("**Recommendations:**")
             for tip in tips:
-                st.write(f"-{tip}")
+                st.write(f"- {tip}")
 
         # Machine Learning Analysis
         st.subheader("Machine Learning Analysis Results")

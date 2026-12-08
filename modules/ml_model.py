@@ -4,11 +4,13 @@
 # UI Integration & Integration Logic: Developed by Mohd Shoyab
 # =========================================================
 
+import os
 import joblib
 
-# 1. Loading Saved Files into memory.
-model = joblib.load("password_model.pkl")
-vectorizer = joblib.load("tfidf_vectorizer.pkl")
+# 1. Loading Saved Files into memory with cross-platform path.
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+model = joblib.load(os.path.join(BASE_DIR, "password_model.pkl"))
+vectorizer = joblib.load(os.path.join(BASE_DIR, "tfidf_vectorizer.pkl"))
 
 labels = {0: "Weak", 1: "Medium", 2: "Strong"}
 

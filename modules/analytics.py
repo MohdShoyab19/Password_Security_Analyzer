@@ -4,9 +4,13 @@
 # UI Integration & Logic Wiring: Developed by Mohd Shoyab
 # =========================================================
 
+import os
 import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_PATH = os.path.join(BASE_DIR, "data.csv")
 
 @st.cache_data
 def load_dataset():
